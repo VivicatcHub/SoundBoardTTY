@@ -4,7 +4,13 @@ SoundBoardTTY is a simple and easy-to-use soundboard for the terminal (**TTY**).
 
 > Voici la version anglaise du README. Pour la version française cliquez ici : [README.fr.md](README.fr.md).
 
+![Image 1](image.png)
+![Image 2](image2.png)
+![Image 3](image3.png)
+![Image 4](image4.png)
+
 ## 🚀 Features
+
 - Intuitive and easy-to-use **ncurses** interface.
 - Supports **MP3** and **WAV** formats (extendable to add more formats).
 - Works exclusively via **command line**.
@@ -13,32 +19,38 @@ SoundBoardTTY is a simple and easy-to-use soundboard for the terminal (**TTY**).
 ## 🛠 Installation
 
 ### **Compilation with Makefile**
+
 ```bash
 git clone https://github.com/VivicatcHub/SoundBoardTTY.git
 cd SoundBoardTTY
 make install
 ```
+
 This will generate a `sbtty` binary.
 
 ## 🎮 Usage
+
 Run SoundBoardTTY in TTY graphical interface mode:
+
 ```
 sbtty
 ```
 
 ### Available options
+
 | Option                     | Description                         |
-|----------------------------|-------------------------------------|
-| `-h`, `--help`	         | Displays help                       |
+| -------------------------- | ----------------------------------- |
+| `-h`, `--help`             | Displays help                       |
 | `-a`, `--add <fichier>`    | Adds a sound to the soundboard      |
 | `-u`, `--update <fichier>` | Updates an existing sound           |
 | `-d`, `--delete <fichier>` | Deletes a sound                     |
-| `-p`, `--play <fichier>`	 | Plays a sound from the command line |
-
+| `-p`, `--play <fichier>`   | Plays a sound from the command line |
 
 ## 🖥 Supported systems
+
 ✅ Linux only (for now).
 
 ## 📌 Future goals
+
 - Add support for more audio formats.
 - Make audio dependency management modular (e.g., SDL2_mixer, SoX, ffmpeg...).
