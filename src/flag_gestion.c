@@ -1,86 +1,112 @@
 #include "header.h"
 
-static void print_help(void)
+static int print_usage(FILE *stream, int code)
 {
-    printf("Usage: sbtty [options]\n\nOptions:\n"
+    fprintf(stream, "Usage: sbtty [option]\n\n"
+        "Without option, opens the soundboard in the terminal.\n\nOptions:\n"
         "\t-h, --help\t\t\t\t\tShow this help message\n"
-        "\t-a, --add [name] [path] *type*\t\t\tAdd a sound/music\n"
-        "\t-u, --update [old_name] [name] [path] [type]\tUpdatsound/music\n"
-        "\t-d, --delete [name]\t\t\t\tDelete a sound/music\n"
-        "\t-p, --play [name]\t\t\t\tPlay a sound by name\n"
-        "\n\n[arg]: mandatory flag\n*arg*: optionnal flag\n");
-    exit(ERROR);
+        "\t-a, --add [name] [path] *type*\t\t\tAdd a sound\n"
+        "\t-u, --update [old_name] [name] [path] [type]\tUpdate a sound\n"
+        "\t-d, --delete [name]\t\t\t\tDelete a sound\n"
+        "\t-p, --play [name]\t\t\t\tPlay a sound\n"
+        "\n[arg]: mandatory argument\n*arg*: optional argument\n"
+        "With --update, pass \"\" to keep the current value.\n");
+    return code;
 }
 
-static void flag_a(int ac, char **av, Global_t *global)
+static int fail(const char *error, const char *arg)
 {
-    char *absolute_path = get_absolute_path(av[3]);
-    char *type;
+    if (arg)
+        fprintf(stderr, "sbtty: %s: %s\n", error, arg);
+    else
+        fprintf(stderr, "sbtty: %s\n", error);
+    return ERROR;
+}
 
-    if (ac != 5 && ac != 4)
-        print_help();
-    type = (av[4] ? av[4] : "");
-    command_add(av[2], absolute_path, type, global);
+static int flag_a(int ac, char **av, Global_t *global)
+{
+    char *absolute_path;
+    const char *type = (ac == 5 ? av[4] : "");
+    const char *error;
+
+    if (ac != 4 && ac != 5)
+        return print_usage(stderr, ERROR);
+    absolute_path = get_absolute_path(av[3]);
+    if (!absolute_path)
+        return fail("File not found", av[3]);
+    error = command_add(av[2], absolute_path, type, global);
+    if (!error)
+        printf("Sound '%s' added with path '%s' in '%s' category\n", av[2],
+            absolute_path, type);
     free(absolute_path);
-    printf("Sound '%s' added with path '%s' in '%s' category\n", av[2], av[3],
-        type);
+    return error ? fail(error, NULL) : NOERROR;
 }
 
-static void flag_u(int ac, char **av, Global_t *global)
+static int flag_u(int ac, char **av, Global_t *global)
 {
-    int id = -1;
-    char *absolute_path = get_absolute_path(av[4]);
+    int id;
+    char *absolute_path = NULL;
     NewSound_t new_values = {NULL, NULL, NULL};
+    const char *error;
 
     if (ac != 6)
-        print_help();
-    for (int i = 0; i < global->nb_sound; i++)
-        if (strcmp(global->sounds[i].name, av[2]) == 0)
-            id = i;
-    new_values.name = av[3];
-    new_values.path = absolute_path;
-    new_values.type = av[5];
-    command_upd(id, &new_values, global);
+        return print_usage(stderr, ERROR);
+    id = find_sound(global, av[2]);
+    if (id == -1)
+        return fail("Sound not found", av[2]);
+    if (av[4][0] != '\0') {
+        absolute_path = get_absolute_path(av[4]);
+        if (!absolute_path)
+            return fail("File not found", av[4]);
+    }
+    new_values = (NewSound_t) {av[3], absolute_path, av[5]};
+    error = command_upd(id, &new_values, global);
     free(absolute_path);
-    printf("Sound '%s' updated with path '%s' in category %s\n", av[3], av[4],
-        av[5]);
+    if (error)
+        return fail(error, NULL);
+    printf("Sound '%s' updated with path '%s' in '%s' category\n",
+        global->sounds[id].name, global->sounds[id].path,
+        global->sounds[id].type);
+    return NOERROR;
 }
 
-static void flag_d(int ac, char **av, Global_t *global)
+static int flag_d(int ac, char **av, Global_t *global)
 {
-    int id = -1;
+    const char *error;
 
     if (ac != 3)
-        print_help();
-    for (int i = 0; i < global->nb_sound; i++)
-        if (strcmp(global->sounds[i].name, av[2]) == 0)
-            id = i;
-    command_del(id, global);
-    printf("Sound deleted\n");
+        return print_usage(stderr, ERROR);
+    error = command_del(find_sound(global, av[2]), global);
+    if (error)
+        return fail(error, av[2]);
+    printf("Sound '%s' deleted\n", av[2]);
+    return NOERROR;
 }
 
-static void flag_p(int ac, char **av, Global_t *global)
+static int flag_p(int ac, char **av, Global_t *global)
 {
-    int id = -1;
+    int id;
 
     if (ac != 3)
-        print_help();
-    for (int i = 0; i < global->nb_sound; i++)
-        if (strcmp(global->sounds[i].name, av[2]) == 0)
-            id = i;
-    play_sound(global->sounds[id].path, FALSE);
+        return print_usage(stderr, ERROR);
+    id = find_sound(global, av[2]);
+    if (id == -1)
+        return fail("Sound not found", av[2]);
+    return play_sound(global->sounds[id].path, FALSE);
 }
 
-void flag_gestion(int ac, char **av, Global_t *global)
+int flag_gestion(int ac, char **av, Global_t *global)
 {
     if (strcmp(av[1], "-h") == 0 || strcmp(av[1], "--help") == 0)
-        print_help();
+        return print_usage(stdout, NOERROR);
     if (strcmp(av[1], "-a") == 0 || strcmp(av[1], "--add") == 0)
-        flag_a(ac, av, global);
+        return flag_a(ac, av, global);
     if (strcmp(av[1], "-u") == 0 || strcmp(av[1], "--update") == 0)
-        flag_u(ac, av, global);
+        return flag_u(ac, av, global);
     if (strcmp(av[1], "-d") == 0 || strcmp(av[1], "--delete") == 0)
-        flag_d(ac, av, global);
+        return flag_d(ac, av, global);
     if (strcmp(av[1], "-p") == 0 || strcmp(av[1], "--play") == 0)
-        flag_p(ac, av, global);
+        return flag_p(ac, av, global);
+    fprintf(stderr, "sbtty: unknown option '%s'\n\n", av[1]);
+    return print_usage(stderr, ERROR);
 }

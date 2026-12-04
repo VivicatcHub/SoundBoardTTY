@@ -5,16 +5,20 @@
 /// INCLUDE
 ////////////////////////////////////////////////////////////
 
-    #include "help_fc.h"
-    #include <ao/ao.h>
     #include <limits.h>
-    #include <mpg123.h>
+    #include <locale.h>
     #include <ncurses.h>
-    #include <pthread.h>
     #include <stdio.h>
     #include <stdlib.h>
     #include <string.h>
     #include <unistd.h>
+
+////////////////////////////////////////////////////////////
+/// RETURN CODES
+////////////////////////////////////////////////////////////
+
+    #define NOERROR 0
+    #define ERROR 84
 
 ////////////////////////////////////////////////////////////
 /// ORDER
@@ -34,7 +38,6 @@
 
     #define MAX_LINES 9
     #define MAX_SOUNDS 100
-    #define BITS 8
 
     #define MARGIN_TOP_SEARCH 2
     #define MARGIN_TOP 4
@@ -43,6 +46,11 @@
     #define MAX_NAME 32
     #define MAX_PATH 128
     #define MAX_TYPE 32
+
+    #define SOUNDS_FILE "SoundBoardTTY_sounds.txt"
+    #define SEARCH_LABEL "Search: "
+    #define IS_ENTER(ch) ((ch) == '\n' || (ch) == KEY_ENTER)
+    #define IS_BACKSPACE(ch) ((ch) == KEY_BACKSPACE || (ch) == 127 || (ch) == 8)
 
 ////////////////////////////////////////////////////////////
 /// STRUCTS
@@ -67,13 +75,7 @@ typedef struct {
 typedef struct Global {
     Sound_t sounds[MAX_SOUNDS];
     int nb_sound;
-    pthread_t play_thread;
-    char sounds_file_path[1024];
-    int stop_playback;
-    pthread_mutex_t lock;
-    int is_finished;
-    const char *path;
-    ao_device *dev;
+    char sounds_file_path[PATH_MAX];
     char search[MAX_NAME];
     Sound_t selected;
     int sound_displayed;
@@ -85,6 +87,7 @@ typedef struct Global {
 
 void draw_menu(int highlight);
 void draw_submenu(const char *title, Global_t *global, int highlight);
+void show_message(int line, const char *message);
 
 ////////////////////////////////////////////////////////////
 /// add
@@ -98,7 +101,7 @@ void input_ncurses(char *buffer, size_t size, int begin);
 ////////////////////////////////////////////////////////////
 
 void read_sounds(Global_t *global);
-void write_sounds(Global_t *global);
+int write_sounds(Global_t *global);
 
 ////////////////////////////////////////////////////////////
 /// delete
@@ -110,14 +113,14 @@ void handle_delete_sound(Global_t *global);
 /// flag_gestion
 ////////////////////////////////////////////////////////////
 
-void flag_gestion(int ac, char **av, Global_t *global);
+int flag_gestion(int ac, char **av, Global_t *global);
 
 ////////////////////////////////////////////////////////////
 /// play
 ////////////////////////////////////////////////////////////
 
 void handle_play_sound(Global_t *global);
-void play_sound(const char *file_path, int is_ncurses);
+int play_sound(const char *file_path, int is_ncurses);
 
 ////////////////////////////////////////////////////////////
 /// update
@@ -135,15 +138,17 @@ void handle_volume(void);
 /// commands
 ////////////////////////////////////////////////////////////
 
-void command_add(char *name, char *path, char *type, Global_t *global);
-void command_upd(int id, NewSound_t *new_values, Global_t *global);
-void command_del(int id, Global_t *global);
+int find_sound(Global_t *global, const char *name);
+const char *command_add(const char *name, const char *path, const char *type,
+    Global_t *global);
+const char *command_upd(int id, NewSound_t *new_values, Global_t *global);
+const char *command_del(int id, Global_t *global);
 
 ////////////////////////////////////////////////////////////
 /// search_program
 ////////////////////////////////////////////////////////////
 
-int search_programm(Global_t *global, int *highlight, const char *title);
+int search_program(Global_t *global, int *highlight, const char *title);
 
 ////////////////////////////////////////////////////////////
 /// help_functions
@@ -151,4 +156,4 @@ int search_programm(Global_t *global, int *highlight, const char *title);
 
 char *get_absolute_path(const char *path);
 
-#endif /* !HEADER */
+#endif

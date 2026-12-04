@@ -1,66 +1,80 @@
 #include "header.h"
 
-static void update_variables(Global_t *global)
+// One sound per line: name,path,type
+// ',' and '\' inside a value are escaped with a '\'.
+
+static int read_field(const char **line, char *dest, size_t size)
 {
-    global->sounds[global->nb_sound]
-        .name[sizeof(global->sounds[global->nb_sound].name) - 1] = '\0';
-    global->sounds[global->nb_sound]
-        .path[sizeof(global->sounds[global->nb_sound].path) - 1] = '\0';
-    global->sounds[global->nb_sound]
-        .type[sizeof(global->sounds[global->nb_sound].type) - 1] = '\0';
-    global->nb_sound++;
+    size_t len = 0;
+    const char *str = *line;
+
+    while (*str != '\0' && *str != ',' && *str != '\n') {
+        if (*str == '\\' && str[1] != '\0' && str[1] != '\n')
+            str++;
+        if (len + 1 >= size)
+            return FALSE;
+        dest[len] = *str;
+        len++;
+        str++;
+    }
+    dest[len] = '\0';
+    *line = (*str == ',' ? str + 1 : str);
+    return TRUE;
 }
 
-static void create_sounds(FILE *file, Global_t *global)
+static int parse_line(const char *line, Sound_t *sound)
 {
-    char line[MAX_NAME + MAX_PATH + MAX_TYPE];
-    char name[MAX_NAME] = {0};
-    char path[MAX_PATH] = {0};
-    char type[MAX_TYPE] = {0};
-
-    while (fgets(line, sizeof(line), file)) {
-        memset(name, 0, sizeof(name));
-        memset(path, 0, sizeof(path));
-        memset(type, 0, sizeof(type));
-        sscanf(line, "%[^,],%[^,],%s", name, path, type);
-        snprintf(global->sounds[global->nb_sound].name, MAX_NAME, "%s", name);
-        snprintf(global->sounds[global->nb_sound].path, MAX_PATH, "%s", path);
-        snprintf(global->sounds[global->nb_sound].type, MAX_TYPE, "%s", type);
-        update_variables(global);
-    }
+    memset(sound, 0, sizeof(*sound));
+    if (!read_field(&line, sound->name, MAX_NAME)
+        || !read_field(&line, sound->path, MAX_PATH)
+        || !read_field(&line, sound->type, MAX_TYPE))
+        return FALSE;
+    return sound->name[0] != '\0' && sound->path[0] != '\0';
 }
 
 void read_sounds(Global_t *global)
 {
     FILE *file = fopen(global->sounds_file_path, "r");
+    char *line = NULL;
+    size_t size = 0;
 
-    if (!file) {
-        printf("%s\n", global->sounds_file_path);
-        file = fopen(global->sounds_file_path, "w");
-        if (!file) {
-            perror("Failed to create .txt");
-            exit(EXIT_FAILURE);
-        }
-        fclose(file);
-        printw("Le fichier .txt a été créé.\n");
+    if (!file)
         return;
+    while (getline(&line, &size, file) != -1) {
+        if (global->nb_sound >= MAX_SOUNDS) {
+            fprintf(stderr, "sbtty: only the first %d sounds are loaded\n",
+                MAX_SOUNDS);
+            break;
+        }
+        if (parse_line(line, &global->sounds[global->nb_sound]))
+            global->nb_sound++;
     }
-    create_sounds(file, global);
+    free(line);
     fclose(file);
-    if (global->nb_sound == 0)
-        printw("Il n'y a pas de sons dans la liste.\n");
 }
 
-void write_sounds(Global_t *global)
+static void write_field(FILE *file, const char *str)
+{
+    for (int i = 0; str[i] != '\0'; i++) {
+        if (str[i] == ',' || str[i] == '\\')
+            fputc('\\', file);
+        fputc(str[i], file);
+    }
+}
+
+int write_sounds(Global_t *global)
 {
     FILE *file = fopen(global->sounds_file_path, "w");
 
-    if (!file) {
-        perror("Failed to open .txt for writing");
-        exit(EXIT_FAILURE);
+    if (!file)
+        return ERROR;
+    for (int i = 0; i < global->nb_sound; i++) {
+        write_field(file, global->sounds[i].name);
+        fputc(',', file);
+        write_field(file, global->sounds[i].path);
+        fputc(',', file);
+        write_field(file, global->sounds[i].type);
+        fputc('\n', file);
     }
-    for (int i = 0; i < global->nb_sound; i++)
-        fprintf(file, "%s,%s,%s\n", global->sounds[i].name,
-            global->sounds[i].path, global->sounds[i].type);
-    fclose(file);
+    return fclose(file) == 0 ? NOERROR : ERROR;
 }

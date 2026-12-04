@@ -1,24 +1,38 @@
 #include "header.h"
 
-static void display_retour(Global_t *global, int highlight)
+void show_message(int line, const char *message)
 {
-    mvprintw(MARGIN_TOP + global->sound_displayed, MARGIN_LEFT, "Retour");
+    mvprintw(MARGIN_TOP + line, MARGIN_LEFT, "%s", message);
+    clrtoeol();
+    mvprintw(MARGIN_TOP + line + 1, MARGIN_LEFT, "Press any key to continue");
+    refresh();
+    getch();
+}
+
+static void display_back(Global_t *global, int highlight)
+{
     if (highlight == global->sound_displayed)
         attron(A_REVERSE);
-    mvprintw(MARGIN_TOP + global->sound_displayed, MARGIN_LEFT, "Retour");
+    mvprintw(MARGIN_TOP + global->sound_displayed, MARGIN_LEFT, "Back");
     if (highlight == global->sound_displayed)
         attroff(A_REVERSE);
     refresh();
 }
 
+static void print_cut(int y, int x, const char *str)
+{
+    if (x < COLS)
+        mvaddnstr(y, x, str, COLS - x - 1);
+}
+
 static void draw_line(Global_t *global, int i)
 {
-    mvprintw(MARGIN_TOP + global->sound_displayed, MARGIN_LEFT, "- %s",
-        (global->sounds[i]).name);
-    mvprintw(MARGIN_TOP + global->sound_displayed, MARGIN_LEFT + MAX_NAME + 2,
-        "%s", (global->sounds[i]).type);
-    mvprintw(MARGIN_TOP + global->sound_displayed,
-        MARGIN_LEFT + MAX_NAME + MAX_TYPE + 3, "%s", (global->sounds[i]).path);
+    int y = MARGIN_TOP + global->sound_displayed;
+
+    mvprintw(y, MARGIN_LEFT, "- ");
+    print_cut(y, MARGIN_LEFT + 2, global->sounds[i].name);
+    print_cut(y, MARGIN_LEFT + MAX_NAME + 2, global->sounds[i].type);
+    print_cut(y, MARGIN_LEFT + MAX_NAME + MAX_TYPE + 3, global->sounds[i].path);
 }
 
 void draw_submenu(const char *title, Global_t *global, int highlight)
@@ -28,9 +42,11 @@ void draw_submenu(const char *title, Global_t *global, int highlight)
     global->sound_displayed = 0;
     clear();
     mvprintw(0, MARGIN_LEFT, "%s", title);
+    attron(A_DIM);
+    mvprintw(1, MARGIN_LEFT, "Enter: select  s: search  q: back");
+    attroff(A_DIM);
     for (int i = 0; i < global->nb_sound; i++) {
-        if (!(strncmp(global->sounds[i].name, global->search, len) == 0
-                || len == 0))
+        if (len != 0 && strncmp(global->sounds[i].name, global->search, len))
             continue;
         if (global->sound_displayed == highlight) {
             attron(A_REVERSE);
@@ -41,5 +57,5 @@ void draw_submenu(const char *title, Global_t *global, int highlight)
             attroff(A_REVERSE);
         global->sound_displayed++;
     }
-    display_retour(global, highlight);
+    display_back(global, highlight);
 }
