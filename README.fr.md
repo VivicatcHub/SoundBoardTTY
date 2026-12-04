@@ -102,4 +102,4 @@ Envie d'aider ? Lis [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 📄 Licence
 
-Libre d'utilisation, de modification et de vente, à condition de créditer **Vivicaty**. Voir [LICENSE.md](LICENSE.md).
+Libre d'utilisation, de modification et de vente, à condition de créditer **Vivicaty** et **LeonardLeroy**. Voir [LICENSE.md](LICENSE.md).

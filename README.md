@@ -102,4 +102,4 @@ Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 📄 License
 
-Free to use, modify and sell, as long as **Vivicaty** is credited. See [LICENSE.md](LICENSE.md).
+Free to use, modify and sell, as long as **Vivicaty** and **LeonardLeroy** are credited. See [LICENSE.md](LICENSE.md).

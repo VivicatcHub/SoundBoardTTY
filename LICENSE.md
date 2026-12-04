@@ -7,9 +7,9 @@ software and associated documentation files (the "Software"), to use, copy, modi
 merge, publish, distribute, sublicense and/or sell copies of the Software, for any
 purpose, including commercial purposes, subject to the following single condition:
 
-**Attribution** — The name "Vivicaty" must be credited somewhere reasonably visible
-in the work or project that uses the Software (for example in a README, credits
-screen, about page or documentation).
+**Attribution** — The name "Vivicaty" and "LeonardLeroy" must be credited somewhere
+reasonably visible in the work or project that uses the Software (for example in a
+README, credits screen, about page or documentation).
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
 INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
