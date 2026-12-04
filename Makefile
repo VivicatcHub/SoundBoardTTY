@@ -1,6 +1,6 @@
 CC	=	gcc
 
-PREFIX	=	/usr
+PREFIX	?=	/usr/local
 BIN_DIR	=	$(PREFIX)/bin
 BIN_NAME	=	sbtty
 
@@ -12,10 +12,8 @@ CFLAGS	=	-I./include/
 CFLAGS	+=	-Wall
 CFLAGS	+=	-Wextra
 CFLAGS	+=	-Wpedantic
-CFLAGS	+=	-Wunused
-CFLAGS	+=	-Wunused-parameter
-CFLAGS	+=	-lncurses
-CFLAGS	+=	-lmpv
+
+LDLIBS	=	-lncursesw -lmpv
 
 ifeq ($(ENV), dev)
 	CFLAGS	+=	-g3
@@ -26,31 +24,34 @@ endif
 all:	$(BIN_NAME)
 
 $(BIN_NAME):	$(OBJS)
-	$(CC) $(OBJS) -o $(BIN_NAME) $(CFLAGS)
+	$(CC) $(OBJS) -o $(BIN_NAME) $(LDFLAGS) $(LDLIBS)
 
 clean:
 	rm -f src/*.o
 
 fclean:	clean
 	rm -f $(BIN_NAME)
-	rm -f *.txt
 
 re:	fclean all
 
 ## -- INSTALL -- ##
 dependencies:
-	sudo apt-get install libao-dev libmpg123-dev
+	./dependencies.sh
 
-install:	dependencies all
-	sudo install -m 755 $(BIN_NAME) $(BIN_DIR)
+install:	all
+	install -Dm 755 $(BIN_NAME) $(DESTDIR)$(BIN_DIR)/$(BIN_NAME)
 
 uninstall:
-	sudo rm -f $(BIN_DIR)/$(BIN_NAME)
+	rm -f $(DESTDIR)$(BIN_DIR)/$(BIN_NAME)
 
+## -- DEV -- ##
+# Needs clang-format and mango (Epitech coding style checker).
 coding-style:	fclean
+	@command -v clang-format >/dev/null || \
+		{ echo "coding-style: clang-format is required"; exit 1; }
+	@command -v mango >/dev/null || \
+		{ echo "coding-style: mango is required"; exit 1; }
 	./format.sh include/header.h
-	./format.sh include/help_fc.h
-	clear
 	mango
 
 github:
