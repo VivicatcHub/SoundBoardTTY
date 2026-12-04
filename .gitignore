@@ -54,3 +54,22 @@ dkms.conf
 
 # Unused
 unused.c
+
+# Core dumps / debug
+core
+core.*
+vgcore.*
+*.gcno
+*.gcda
+*.gcov
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local audit notes
+AVIS.md
