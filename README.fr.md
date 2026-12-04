@@ -1,62 +1,105 @@
 # SoundBoardTTY 🎵
 
-SoundBoardTTY est une soundboard simple et facile d'utilisation pour le terminal (**TTY**). Il permet de jouer des sons directement depuis une interface en **ncurses**, avec un support actuel des formats **MP3 et WAV**.
+[![Langage : C](https://img.shields.io/badge/language-C-00599C?logo=c)](src/)
+[![Plateforme : Linux](https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black)](#-prérequis)
+[![Licence](https://img.shields.io/badge/license-free%20with%20attribution-blue)](LICENSE.md)
 
-> This is the French version of the README. For the English version, see [README.md](README.md).
+Une soundboard simple pour le terminal (**TTY**) : joue tes sons depuis une interface **ncurses** ou directement en ligne de commande. Supporte le **MP3**, le **WAV** et tous les formats que **mpv** sait lire.
 
-![Image 1](image.png)
-![Image 2](image2.png)
-![Image 3](image3.png)
-![Image 4](image4.png)
+> 🇬🇧 English version: [README.md](README.md)
+
+![Menu principal](assets/menu.png)
+![Liste des sons](assets/sound-list.png)
 
 ## 🚀 Fonctionnalités
 
-- Interface **ncurses** intuitive et facile à utiliser.
-- Supporte les formats **MP3** et **WAV** (modulable pour ajouter d'autres formats).
-- Fonctionne également en **ligne de commande**.
-- **Dépendance minimale** : Utilise uniquement **ncurses**.
+- Interface **ncurses** au clavier : jouer, ajouter, modifier et supprimer des sons.
+- Recherche d'un son par son nom (`s` dans une liste de sons).
+- Classement des sons par **catégorie**.
+- Réglage du volume du système depuis l'application (ALSA).
+- Toutes les actions sont aussi disponibles en **ligne de commande**.
+
+## 📋 Prérequis
+
+> [!WARNING]
+> SoundBoardTTY fonctionne **uniquement sous Linux** (pour l'instant).
+
+| Distribution    | Paquets                                                 |
+| --------------- | ------------------------------------------------------- |
+| Debian / Ubuntu | `build-essential libmpv-dev libncurses-dev alsa-utils`  |
+| Arch Linux      | `base-devel mpv ncurses alsa-utils`                     |
+| Fedora          | `gcc make mpv-libs-devel ncurses-devel alsa-utils`      |
+
+`./dependencies.sh` les installe pour toi (il demande avant d'installer quoi que ce soit). `alsa-utils` ne sert qu'au menu du volume.
 
 ## 🛠 Installation
 
-### **Installation rapide via script**
+### Installation rapide
 
 ```bash
-curl -s https://raw.githubusercontent.com/VivicatcHub/SoundBoardTTY/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/VivicatcHub/SoundBoardTTY/main/install.sh | bash
 ```
 
-Cette commande télécharge et installe automatiquement la dernière version stable de `sbtty`.
+Le script télécharge les dernières sources, installe les dépendances, compile `sbtty` et l'installe dans `/usr/local/bin`.
 
-### **Compilation manuelle avec Makefile**
+### Depuis les sources
 
 ```bash
 git clone https://github.com/VivicatcHub/SoundBoardTTY.git
 cd SoundBoardTTY
-make install
+./dependencies.sh      # optionnel
+make
+sudo make install      # ou : make install PREFIX=~/.local
 ```
+
+Désinstallation : `sudo make uninstall`.
 
 ## 🎮 Utilisation
 
-Lancer SoundBoardTTY en mode interface graphique TTY :
+Ouvrir l'interface (en anglais) :
 
 ```bash
 sbtty
 ```
 
-### Options disponibles
+| Touche         | Action                                  |
+| -------------- | --------------------------------------- |
+| `↑` / `↓`      | Se déplacer dans les menus              |
+| `Entrée`       | Valider                                 |
+| `s`            | Rechercher un son par son nom           |
+| `q`            | Revenir en arrière / quitter            |
+| `←` / `→`      | Changer le volume (menu du volume)      |
 
-| Option                                           | Description                      |
-| ------------------------------------------------ | -------------------------------- |
-| `-h`, `--help`                                   | Affiche l’aide                   |
-| `-a`, `--add <name> <path> <*type*>`             | Ajoute un son à la soundboard    |
-| `-u`, `--update <old_name> <name> <path> <type>` | Met à jour un son existant       |
-| `-d`, `--delete <name>`                          | Supprime un son                  |
-| `-p`, `--play <name>`                            | Joue un son en ligne de commande |
+![Rechercher un son](assets/search.png)
+![Modifier un son](assets/update.png)
 
-## 🖥 Système supporté
+### Ligne de commande
 
-✅ Linux uniquement (pour l’instant).
+| Option                                         | Description                      |
+| ---------------------------------------------- | -------------------------------- |
+| `-h`, `--help`                                 | Affiche l'aide                   |
+| `-a`, `--add <name> <path> [type]`             | Ajoute un son                    |
+| `-u`, `--update <old_name> <name> <path> <type>` | Modifie un son (`""` garde la valeur actuelle) |
+| `-d`, `--delete <name>`                        | Supprime un son                  |
+| `-p`, `--play <name>`                          | Joue un son                      |
+
+![Ligne de commande](assets/cli.png)
+
+> [!NOTE]
+> La liste de tes sons est enregistrée dans `~/SoundBoardTTY_sounds.txt`. Les fichiers audio restent là où ils sont : aucun son n'est fourni avec l'application.
 
 ## 📌 Objectifs futurs
 
-- Ajouter le support pour plus de formats audio.
-- Ajouter un système de mise à jour automatique via la ligne de commande.
+- Rendre le moteur audio modulable (SDL2_mixer, SoX, ffmpeg…).
+- Supporter d'autres plateformes que Linux.
+
+## 👥 Contributeurs
+
+- **Vivicaty** — [@VivicatcHub](https://github.com/VivicatcHub)
+- **Léonard Leroy** — [@LeonardLeroy](https://github.com/LeonardLeroy)
+
+Envie d'aider ? Lis [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 📄 Licence
+
+Libre d'utilisation, de modification et de vente, à condition de créditer **Vivicaty**. Voir [LICENSE.md](LICENSE.md).
